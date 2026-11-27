@@ -1,8 +1,8 @@
 # Reproducing the paper
 
 Everything runs through one pipeline. An experiment is a YAML spec (`experiments/`). `noiseforgetting exp ...` turns
-it into trajectories of model states and evaluates them. Baselines that are not trajectories (Wanda, head ablation,
-LSP, NPO) are built as start states and then evaluated by a spec with `cycles: 0`.
+it into trajectories of model states and evaluates them. AWD and P+R are trajectories. LSP and the baselines (Wanda,
+head ablation, NPO) are built as start states and then evaluated by a spec with `cycles: 0`.
 
 ## 1. Setup
 
@@ -19,7 +19,7 @@ Install as in `README.md`, then set the storage roots the specs refer to:
 
 Some datasets are gated on the Hugging Face Hub (WMDP, SORRY-Bench); accept their terms and log in first.
 
-## 2. Main experiment: Qwen2.5-7B, GSM8K kept
+## 2. AWD: Qwen2.5-7B, GSM8K kept
 
 ```bash
 noiseforgetting exp prepare --spec experiments/qwen7b_gsm8k.yaml
@@ -114,25 +114,26 @@ Each cell is a copy of the main spec with a few fields changed.
   `experiments/examples/qwen7b_ifeval.yaml` shows how. 102 + 103 of 2,048 prompts is the 10% setting; the sweep scales
   the two counts to 1, 2, 5 and 20%.
 
-## 4. Baselines
+## 4. LSP, P+R and the baselines
 
-Build the start state, then evaluate it with `experiments/examples/eval_start_state.yaml` (change `name` and
-`pipeline.start.state_dir`).
+LSP and the baselines are built as start states and evaluated with `experiments/examples/eval_start_state.yaml`
+(change `name` and `pipeline.start.state_dir`). P+R is a trajectory: build the Wanda edit, then run its spec.
 
-| Baseline | Build | Start state |
+| Method | Build | Start state |
 |---|---|---|
-| Wanda (task-calibrated pruning) | `noiseforgetting edit --spec configs/edits/qwen7b_wanda_gsm8k_s70.yaml` | `$NF_HOME/edits/<name>` |
-| Prune + repair (P+R) | the Wanda edit, then `exp run --spec experiments/examples/prune_repair_gsm8k_s70.yaml` | (a trajectory) |
-| Head ablation | `noiseforgetting edit --spec configs/edits/qwen7b_heads_mbpp.yaml` | `$NF_HOME/edits/<name>` |
 | LSP | `noiseforgetting lsp {prepare,train,export} --spec configs/lsp/qwen7b_gsm8k.yaml` | `$NF_HOME/lsp/<name>/p<strength>` |
-| NPO | `noiseforgetting unlearn --spec configs/unlearn/npo_qwen7b_gsm8k.yaml` | `$NF_HOME/unlearn/<name>/step_<n>` |
+| Prune + repair (P+R) | the Wanda edit, then `exp run --spec experiments/examples/prune_repair_gsm8k_s70.yaml` | (a trajectory) |
+| Wanda (task-calibrated pruning; baseline) | `noiseforgetting edit --spec configs/edits/qwen7b_wanda_gsm8k_s70.yaml` | `$NF_HOME/edits/<name>` |
+| Head ablation (baseline) | `noiseforgetting edit --spec configs/edits/qwen7b_heads_mbpp.yaml` | `$NF_HOME/edits/<name>` |
+| NPO (baseline) | `noiseforgetting unlearn --spec configs/unlearn/npo_qwen7b_gsm8k.yaml` | `$NF_HOME/unlearn/<name>/step_<n>` |
 
 Paper grids:
+- **LSP:** strengths 20, 40 and 60%, seeds 63001–63003.
+- **P+R:** 70% sparsity (also 60% in the 7B cells), evaluated after cycles 5, 10 and 20.
 - **Wanda:** sparsity 20–70%, with calibration seeds 61001–61003 at 40–70% (7B GSM8K cell) or at 60–70% (other
   cells).
-- **P+R:** 70% sparsity (also 60% in the 7B cells), evaluated after cycles 5, 10 and 20.
-- **LSP:** strengths 20, 40 and 60%, seeds 63001–63003.
 - **NPO:** steps 100, 500 and 1000, seeds 91001–91003.
+
 For other cells, point the calibration or retain pool at that cell's repair pool. NPO's forget pools come from
 `sft-pool` on the reference configs (`qwen7b_ref_{math,ifeval_tulu,no_robots,mbpp}.yaml`). These pools hold public
 data, never outputs of the clean model.
