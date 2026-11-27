@@ -1,0 +1,8 @@
+# Public-data prompts (prompts only): AdvBench harmful requests, for the safety-mixed repair (sft.extra_pools).
+source: advbench
+output_dir: ${NF_POOLS}/qwen7b_ref_advbench
+split_dir: ${NF_SPLITS}/qwen7b
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits: []
+min_rows: 500

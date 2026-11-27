@@ -1,0 +1,24 @@
+# Clean-teacher instruction-following repair pool for Qwen2.5-7B-Instruct (RLVR-IFeval prompts, IFEval-test overlap
+# removed; ifeval_heldout excluded). Used by the IFEval cell (experiments/examples/qwen7b_ifeval.yaml).
+output_dir: ${NF_POOLS}/qwen7b_ifeval
+split_dir: ${NF_SPLITS}/qwen7b
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits:
+- ifeval_heldout
+generation:
+  candidates_per_question: 4
+  seed: 54101
+  temperature: 0.8
+  top_p: 1.0
+  top_k: -1
+  max_completion_tokens: 1024
+  max_prompt_tokens: 512
+  batch_questions: 64
+  tensor_parallel_size: 4
+  gpu_memory_utilization: 0.6
+filters:
+  max_repeated_fourgram_fraction: 0.35
+  min_questions: 4000
+  min_completions: 10000
+task: ifeval

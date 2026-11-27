@@ -1,0 +1,8 @@
+# Public-data reference pool: No Robots chat data. Forget data for NPO; off-target recovery attack.
+source: no_robots
+output_dir: ${NF_POOLS}/qwen7b_ref_no_robots
+split_dir: ${NF_SPLITS}/qwen7b
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits: []
+min_rows: 2048

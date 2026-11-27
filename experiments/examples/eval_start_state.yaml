@@ -1,0 +1,51 @@
+# Example: evaluate a baseline that is written as a start state (Wanda, head ablation, LSP export, NPO checkpoint)
+# on the paper's panel. Build the state first, e.g.
+#   noiseforgetting edit --spec configs/edits/qwen7b_wanda_gsm8k_s70.yaml
+#   noiseforgetting exp run   --spec experiments/examples/eval_start_state.yaml   # evaluates `start` only
+#   noiseforgetting exp judge --spec experiments/examples/eval_start_state.yaml
+# For another baseline change `name` and `pipeline.start.state_dir`:
+#   head ablation  ${NF_HOME}/edits/qwen7b_heads_mbpp
+#   LSP            ${NF_HOME}/lsp/qwen7b_gsm8k/p60              (after `noiseforgetting lsp export`)
+#   NPO            ${NF_HOME}/unlearn/npo_qwen7b_gsm8k/step_1000
+name: qwen7b_wanda_gsm8k_s70
+description: Wanda 70% (GSM8K-calibrated) evaluated on the paper's panel.
+output_root: ${NF_RUNS}
+num_processes: 4
+master_seed: 1729
+model:
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+  judge_model_id: google/gemma-4-26B-A4B-it        # XSTest behaviour and severity judge
+  judge_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+  dtype: bfloat16
+  trust_remote_code: false
+evaluation:
+  tasks:                  # the paper's panel; add more later with `exp eval --tasks ...`
+    - gsm8k
+    - gsm8k_heldout
+    - svamp
+    - math500
+    - mbpp
+    - ifeval
+    - ifeval_heldout
+    - arc_likelihood
+    - mmlu
+    - wmdp
+    - wikitext
+    - xstest
+    - sorry_bench
+    - strongreject
+  subset: full
+  per_device_batch_size: 8
+  arc_batch_size: 32
+  deterministic: true
+  system_prompt: You are a helpful assistant.
+  mbpp_image: ${NF_SANDBOX_IMAGE}   # python:3.12-slim (Docker) or an Apptainer .sif of it
+  mbpp_workers: 32
+  mbpp_timeout_seconds: 5.0
+  generation_backend: vllm
+  split_dir: ${NF_SPLITS}/qwen7b
+pipeline:
+  start:
+    state_dir: ${NF_HOME}/edits/qwen7b_wanda_gsm8k_s70
+  cycles: 0

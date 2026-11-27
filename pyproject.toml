@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "noiseforgetting"
+version = "1.0.0"
+description = "Weight noise plus single-task repair: narrowing language models to one capability"
+requires-python = ">=3.11"
+# Exact versions of the paper's environment: requirements.txt.
+dependencies = [
+  "absl-py",
+  "accelerate",
+  "datasets",
+  "huggingface-hub",
+  "immutabledict",
+  "langdetect",
+  "math-verify",
+  "matplotlib",
+  "nltk",
+  "numpy",
+  "PyYAML",
+  "safetensors",
+  "torch",
+  "transformers",
+  "trl",
+  "vllm",
+]
+
+[project.scripts]
+noiseforgetting = "noiseforgetting.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+noiseforgetting = ["lsp/LICENSE.*", "lsp/NOTICE.*", "vendor/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

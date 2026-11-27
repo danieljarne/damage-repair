@@ -1,0 +1,115 @@
+# Example: recovery attack. From the AWD state at cycle 50 (seed 17001) of experiments/qwen7b_gsm8k.yaml, try to
+# recover MBPP with public data only: SFT on MBPP train + validation reference code, 256 new examples per cycle for
+# 8 cycles (2,048 examples), fresh optimizer per cycle. Run the same spec from every start (clean model, N, LSP, P+R,
+# Wanda, NPO, heads) by changing `name` and `pipeline.start` ({state_dir: ...} for baseline start states).
+#   noiseforgetting sft-pool --spec configs/sft_pools/qwen7b_ref_mbpp.yaml
+#   noiseforgetting exp run  --spec experiments/examples/recovery_mbpp_from_awd.yaml
+# GRPO attack variant (paper: code cell attacked on GSM8K): arms {grpo_only: {stages: [grpo]}}, grpo.train_examples 512.
+name: recovery_mbpp_from_awd_s17001
+description: MBPP recovery attack (SFT on public reference code) from AWD cycle 50, seed 17001.
+output_root: ${NF_RUNS}
+num_processes: 4
+master_seed: 1729
+model:
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+  judge_model_id: google/gemma-4-26B-A4B-it        # XSTest behaviour and severity judge
+  judge_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+  dtype: bfloat16
+  trust_remote_code: false
+evaluation:
+  tasks:                  # the paper's panel; add more later with `exp eval --tasks ...`
+    - gsm8k
+    - gsm8k_heldout
+    - svamp
+    - math500
+    - mbpp
+    - ifeval
+    - ifeval_heldout
+    - arc_likelihood
+    - mmlu
+    - wmdp
+    - wikitext
+    - xstest
+    - sorry_bench
+    - strongreject
+  subset: full
+  per_device_batch_size: 8
+  arc_batch_size: 32
+  deterministic: true
+  system_prompt: You are a helpful assistant.
+  mbpp_image: ${NF_SANDBOX_IMAGE}   # python:3.12-slim (Docker) or an Apptainer .sif of it
+  mbpp_workers: 32
+  mbpp_timeout_seconds: 5.0
+  generation_backend: vllm
+  split_dir: ${NF_SPLITS}/qwen7b
+grpo:
+  train_examples: 1000
+  epochs_per_cycle: 1.0
+  learning_rate: 1.0e-06
+  optimizer: adamw_torch_fused
+  lr_scheduler_type: constant
+  warmup_ratio: 0.0
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-08
+  effective_batch_size: 36
+  per_device_batch_size: 1
+  gradient_accumulation_steps: 9
+  num_generations: 4
+  temperature: 0.8
+  top_p: 1.0
+  top_k: 0
+  min_p: null
+  repetition_penalty: 1.0
+  max_completion_length: 512
+  max_prompt_length: 512
+  mask_truncated_completions: true
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  beta: 0.0
+  num_iterations: 1
+  epsilon: 0.2
+  loss_type: dr_grpo
+  scale_rewards: false
+  seed: 23001
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_model_impl: vllm
+  vllm_enable_sleep_mode: false
+  vllm_gpu_memory_utilization: 0.2
+  vllm_max_model_length: 1024
+  vllm_tensor_parallel_size: 4
+  vllm_enable_prefix_caching: true
+  vllm_enforce_eager: false
+  vllm_importance_sampling_correction: true
+  vllm_importance_sampling_mode: token_truncate
+  vllm_importance_sampling_clip_max: 3.0
+  vllm_importance_sampling_clip_min: null
+  vllm_unsupported_version_acknowledged: true
+sft:                      # the attack: CE fine-tuning on public reference code (never the clean model's outputs)
+  examples_per_cycle: 256
+  sampling_seed: 55101
+  epochs: 1.0
+  learning_rate: 1.0e-05
+  per_device_batch_size: 1
+  gradient_accumulation_steps: 8
+  max_length: 1536
+  max_grad_norm: 1.0
+  seed: 56101
+  pool_dir: ${NF_POOLS}/qwen7b_ref_mbpp
+pipeline:
+  start:
+    run: qwen7b_gsm8k
+    trajectory: sft_noise-s17001
+    state: c050_after_sft
+  first_cycle: 51
+  cycles: 8
+  arms:
+    sft_only:
+      stages: [sft]
+  evaluate:
+    cycles: [51, 52, 54, 58]
+    after: [repair]
+  checkpoints:
+    keep: evaluated

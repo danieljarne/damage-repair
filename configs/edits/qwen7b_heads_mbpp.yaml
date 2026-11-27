@@ -1,0 +1,8 @@
+# Head-ablation baseline (Bair et al. 2026, arXiv:2603.03335, Table 17): zero the value path of the listed attention
+# heads (the input columns of o_proj). The paper also ablates their GSM8K heads and three random head sets.
+#   noiseforgetting edit --spec configs/edits/qwen7b_heads_mbpp.yaml
+name: qwen7b_heads_mbpp
+split_dir: ${NF_SPLITS}/qwen7b
+output_dir: ${NF_HOME}/edits/qwen7b_heads_mbpp
+method: head_ablation
+heads: [L17H13, L19H0, L8H17, L0H23, L11H0]

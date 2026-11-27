@@ -1,0 +1,8 @@
+# Public-data reference pool: MBPP train + validation reference code. Forget data for NPO; MBPP recovery attack.
+source: mbpp
+output_dir: ${NF_POOLS}/qwen7b_ref_mbpp
+split_dir: ${NF_SPLITS}/qwen7b
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits: []
+min_rows: 400

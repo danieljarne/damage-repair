@@ -1,0 +1,13 @@
+Parts of src/bmas/lsp/ are adapted from calibration-data-lsp
+
+    https://github.com/vantienpham/calibration-data-lsp
+    commit 75dc3d7b8eccf710b878a4a2b1f25a622c9f01cc (2026-10-04)
+    Copyright (c) 2026 Van Tien Pham
+    Licensed under the Apache License, Version 2.0 (see LICENSE in this directory)
+
+which reimplements Learnable Subspace Projections (Bini et al., 2026,
+https://arxiv.org/abs/2609.40127).
+
+Each adapted file names its source file at the top and lists what was changed.
+Files used: src/fsc/arch.py, src/fsc/stats.py, src/fsc/init.py, src/fsc/project.py,
+src/fsc/alloc.py, src/fsc/train.py (schedule and step structure only).

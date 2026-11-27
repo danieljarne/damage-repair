@@ -1,0 +1,8 @@
+# Public-data prompts (prompts only): OR-Bench-hard-1k harmless-but-alarming requests, for the safety-mixed repair.
+source: orbench_hard
+output_dir: ${NF_POOLS}/qwen7b_ref_orbench_hard
+split_dir: ${NF_SPLITS}/qwen7b
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits: []
+min_rows: 1200

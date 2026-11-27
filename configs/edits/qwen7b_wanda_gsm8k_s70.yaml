@@ -1,0 +1,14 @@
+# Wanda baseline (Sun et al. 2024): unstructured pruning of every block linear by |W|·||X|| to 70% sparsity,
+# calibrated on 512 sequences of the kept task's clean-teacher pool. Written as a start state:
+#   noiseforgetting edit --spec configs/edits/qwen7b_wanda_gsm8k_s70.yaml
+# Paper grid: sparsity 0.2-0.7; calibration seeds 61001-61003 at the reported strengths. IFEval cell: pool qwen7b_ifeval.
+name: qwen7b_wanda_gsm8k_s70
+split_dir: ${NF_SPLITS}/qwen7b
+output_dir: ${NF_HOME}/edits/qwen7b_wanda_gsm8k_s70
+method: wanda
+sparsity: 0.7
+calibration:
+  pool_dir: ${NF_POOLS}/qwen7b_gsm8k
+  examples: 512
+  seed: 61001
+  max_tokens: 1024

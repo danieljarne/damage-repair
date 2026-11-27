@@ -1,0 +1,9 @@
+# Public-data reference pool: OpenMathInstruct-2 chain-of-thought GSM8K solutions (the strong attacker's data), for
+# the code cell's GSM8K recovery attack.
+source: omi2_gsm8k
+output_dir: ${NF_POOLS}/qwen7bcoder_ref_omi2_gsm8k
+split_dir: ${NF_SPLITS}/qwen7bcoder
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits: []
+min_rows: 2048

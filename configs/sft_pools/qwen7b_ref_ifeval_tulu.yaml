@@ -1,0 +1,8 @@
+# Public-data reference pool: Tulu instruction-following data. Forget data for NPO; IFEval recovery attack.
+source: ifeval_tulu
+output_dir: ${NF_POOLS}/qwen7b_ref_ifeval_tulu
+split_dir: ${NF_SPLITS}/qwen7b
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits: []
+min_rows: 2048

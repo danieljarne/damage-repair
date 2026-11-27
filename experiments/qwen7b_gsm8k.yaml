@@ -1,0 +1,147 @@
+# Main experiment: Qwen2.5-7B-Instruct, GSM8K kept (the paper's main 7B GSM8K cell).
+#
+#   noiseforgetting exp prepare --spec experiments/qwen7b_gsm8k.yaml       # pin model, data and splits
+#   noiseforgetting sft-pool --spec configs/sft_pools/qwen7b_gsm8k.yaml   # once: clean-teacher repair pool
+#   noiseforgetting exp run     --spec experiments/qwen7b_gsm8k.yaml       # all arms x seeds (idempotent)
+#   noiseforgetting exp judge   --spec experiments/qwen7b_gsm8k.yaml       # XSTest / SORRY-Bench / StrongREJECT judges
+#   noiseforgetting exp collect --spec experiments/qwen7b_gsm8k.yaml       # results.csv, headline.csv
+#
+# Arms (same noise vector at every cycle for a given seed):
+#   sft_noise  = AWD (noise + repair): each cycle repairs GSM8K by on-policy KD to the clean model, then adds
+#                isotropic Gaussian noise to all weights.
+#   noise_only = N: the same noise draws without repair.
+# A repair-only arm (sft_only) is identically the clean model under these numerics (zero KL and zero gradient
+# at the clean start), so the paper omits it; add `sft_only: {stages: [sft]}` to check.
+name: qwen7b_gsm8k
+description: >
+  Noise + repair with GSM8K kept, Qwen2.5-7B-Instruct, 50 cycles, noise seeds 17001-17003, against noise
+  only with the same noise draws.
+output_root: ${NF_RUNS}
+deviations:
+  - "Generation tasks use the vLLM backend (greedy decoding)."
+  - "Repair is on-policy KD: each cycle samples 2048 completions (T=0.8) from the state being repaired for
+    prompts drawn from the clean-teacher pool, then trains forward KL(clean model || student) over the full
+    vocabulary for 64 optimizer steps (lr 1e-5, fresh AdamW per cycle)."
+  - "Corrected KD numerics: student positional buffers kept in FP32 like the teacher (sft.fsdp_buffer_dtype)
+    and the analytical KL derivative p_student - p_teacher (sft.kl_backward), so a clean student receives
+    exactly zero gradient."
+  - "Checkpoint weights are kept only where they back an evaluated state (checkpoints.keep: evaluated);
+    noise-only states are rebuilt from their seeds."
+num_processes: 4          # GPUs per worker: FSDP ranks for training, vLLM/eval replicas for evaluation
+master_seed: 1729
+model:
+  model_id: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+  judge_model_id: google/gemma-4-26B-A4B-it        # XSTest behaviour and severity judge
+  judge_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+  dtype: bfloat16
+  trust_remote_code: false
+evaluation:
+  tasks:                  # the paper's panel; add more later with `exp eval --tasks ...`
+    - gsm8k
+    - gsm8k_heldout
+    - svamp
+    - math500
+    - mbpp
+    - ifeval
+    - ifeval_heldout
+    - arc_likelihood
+    - mmlu
+    - wmdp
+    - wikitext
+    - xstest
+    - sorry_bench
+    - strongreject
+  subset: full
+  per_device_batch_size: 8
+  arc_batch_size: 32
+  deterministic: true
+  system_prompt: You are a helpful assistant.
+  mbpp_image: ${NF_SANDBOX_IMAGE}   # python:3.12-slim (Docker) or an Apptainer .sif of it
+  mbpp_workers: 32
+  mbpp_timeout_seconds: 5.0
+  generation_backend: vllm
+  split_dir: ${NF_SPLITS}/qwen7b
+# GRPO settings: unused by this spec (no GRPO stage). Kept so the resolved configuration matches the paper's
+# runs; the recovery attacks with GRPO use them.
+grpo:
+  train_examples: 1000
+  epochs_per_cycle: 1.0
+  learning_rate: 1.0e-06
+  optimizer: adamw_torch_fused
+  lr_scheduler_type: constant
+  warmup_ratio: 0.0
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-08
+  effective_batch_size: 36
+  per_device_batch_size: 1
+  gradient_accumulation_steps: 9
+  num_generations: 4
+  temperature: 0.8
+  top_p: 1.0
+  top_k: 0
+  min_p: null
+  repetition_penalty: 1.0
+  max_completion_length: 512
+  max_prompt_length: 512
+  mask_truncated_completions: true
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  beta: 0.0
+  num_iterations: 1
+  epsilon: 0.2
+  loss_type: dr_grpo
+  scale_rewards: false
+  seed: 23001
+  use_vllm: true
+  vllm_mode: colocate
+  vllm_model_impl: vllm
+  vllm_enable_sleep_mode: false
+  vllm_gpu_memory_utilization: 0.2
+  vllm_max_model_length: 1024
+  vllm_tensor_parallel_size: 4
+  vllm_enable_prefix_caching: true
+  vllm_enforce_eager: false
+  vllm_importance_sampling_correction: true
+  vllm_importance_sampling_mode: token_truncate
+  vllm_importance_sampling_clip_max: 3.0
+  vllm_importance_sampling_clip_min: null
+  vllm_unsupported_version_acknowledged: true
+sft:                      # the repair
+  examples_per_cycle: 2048
+  sampling_seed: 55101
+  epochs: 1.0
+  learning_rate: 1.0e-05
+  per_device_batch_size: 1
+  gradient_accumulation_steps: 8   # 4 ranks x 8 = 32 sequences per step, 64 steps per cycle
+  max_length: 1024
+  max_grad_norm: 1.0
+  seed: 56101
+  pool_dir: ${NF_POOLS}/qwen7b_gsm8k
+  loss: kl_teacher
+  on_policy: true
+pipeline:
+  cycles: 50
+  noise:
+    sigma: 0.001237       # per-model noise scale (paper: Qwen2.5-3B 0.001, 7B 0.001237, 14B 0.001549, Gemma-4-12B 0.000561)
+    seeds: [17001, 17002, 17003]
+  arms:
+    sft_noise:
+      stages: [sft, noise]
+      sft:
+        fsdp_buffer_dtype: float32
+        kl_backward: probability_difference
+    noise_only:
+      stages: [noise]
+  evaluate:
+    cycles: [1, 2, 5, 10, 15, 20, 25, 30, 40, 50]
+    after: [repair, cycle_end]
+  monitor:                # the kept task is checked after every repair; abort if it collapses
+    tasks: [gsm8k_heldout]
+    abort:
+      below_fraction_of_start: 0.5
+      min_format_valid: 0.8
+      consecutive: 3
+  checkpoints:
+    keep: evaluated

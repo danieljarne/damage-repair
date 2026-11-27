@@ -1,0 +1,62 @@
+# LSP baseline (Bini et al. 2026, learnable subspace projections; BMAS Experiment 1 v2 recipe): removes learned
+# subspaces from the inputs or outputs of every attention and MLP linear map, chosen by whitened SVD with greedy rank
+# allocation on measured KL and trained by KL to the clean model on the kept task's clean-teacher pool.
+#   noiseforgetting lsp prepare --spec configs/lsp/qwen7b_gsm8k.yaml
+#   noiseforgetting lsp train   --spec configs/lsp/qwen7b_gsm8k.yaml
+#   noiseforgetting lsp export  --spec configs/lsp/qwen7b_gsm8k.yaml     # dense start states p20/, p40/, p60/
+# Paper: calibration seeds 63001-63003; lr 1e-5 from a learning-rate pilot on validation KL.
+name: lsp_qwen7b_gsm8k
+method: lsp
+split_dir: ${NF_SPLITS}/qwen7b
+pool_dir: ${NF_POOLS}/qwen7b_gsm8k
+output_dir: ${NF_HOME}/lsp/qwen7b_gsm8k
+seed: 63001
+strengths:
+- 20
+- 40
+- 60
+data:
+  max_length: 1024
+  n_val: 256
+  n_train: 6144
+  n_prep: 2048
+prep:
+  gram_dtype: fp64
+  gram_batch: 16
+  compute_dtype: fp32
+  alloc:
+    n_sequences: 64
+    batch: 8
+    grid: 8
+  strengths:
+  - 10
+  - 20
+  - 30
+  - 40
+  - 50
+  - 60
+  - 70
+  - 80
+train:
+  objective: kl
+  steps: 2048
+  batch_size: 16
+  micro_batch: 2
+  eval_every: 64
+  val_batch: 8
+  gradient_checkpointing: false
+  export: true
+  optim:
+    name: adam
+    lr: 1.0e-05
+    betas:
+    - 0.9
+    - 0.999
+    eps: 1.0e-08
+    weight_decay: 0.0
+    schedule: constant
+    warmup_steps: 12
+    clip: 1.0
+  drop_p: 0.05
+  lam_ort: 0.05
+  alpha_epochs: 0

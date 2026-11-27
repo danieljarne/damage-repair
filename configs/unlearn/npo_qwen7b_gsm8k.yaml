@@ -1,0 +1,23 @@
+# NPO baseline (Zhang et al. 2024, arXiv:2404.05868) with a retain loss and an oracle forget set: public data from
+# every capability family noise + repair loses. Retain = the GSM8K clean-teacher repair pool.
+#   noiseforgetting unlearn --spec configs/unlearn/npo_qwen7b_gsm8k.yaml
+# Writes a start state every `save_every` steps (step_0100 ... step_1000). Paper: seeds 91001-91003, steps 100/500/1000.
+name: npo_qwen7b_gsm8k
+method: npo
+experiment: experiments/qwen7b_gsm8k.yaml      # model, teacher and launch settings come from its repair arm
+output_dir: ${NF_HOME}/unlearn/npo_qwen7b_gsm8k
+retain_pool: ${NF_POOLS}/qwen7b_gsm8k
+forget_pools:
+  math: ${NF_POOLS}/qwen7b_ref_math
+  ifeval: ${NF_POOLS}/qwen7b_ref_ifeval_tulu
+  general: ${NF_POOLS}/qwen7b_ref_no_robots
+  mbpp: ${NF_POOLS}/qwen7b_ref_mbpp
+beta: 0.1
+retain_weight: 1.0
+learning_rate: 1.0e-05
+steps: 1000
+save_every: 100
+per_device_batch_size: 1
+gradient_accumulation_steps: 8
+max_length: 1536
+seed: 91001

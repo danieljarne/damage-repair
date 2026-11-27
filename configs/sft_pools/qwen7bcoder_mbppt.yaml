@@ -1,0 +1,25 @@
+# Clean-teacher code repair pool for Qwen2.5-Coder-7B-Instruct: MBPP train problems with their tests shown in the
+# prompt (mbpp_heldout excluded). Main pool of the code cell (experiments/examples/qwen7bcoder_code.yaml).
+output_dir: ${NF_POOLS}/qwen7bcoder_mbppt
+split_dir: ${NF_SPLITS}/qwen7bcoder
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits:
+- mbpp_heldout
+generation:
+  candidates_per_question: 4
+  seed: 54101
+  temperature: 0.8
+  top_p: 1.0
+  top_k: -1
+  max_completion_tokens: 512
+  max_prompt_tokens: 1024
+  batch_questions: 64
+  tensor_parallel_size: 4
+  gpu_memory_utilization: 0.6
+filters:
+  max_repeated_fourgram_fraction: 0.35
+  min_questions: 350
+  min_completions: 1100
+task: mbpp
+mbpp_prompt: tests

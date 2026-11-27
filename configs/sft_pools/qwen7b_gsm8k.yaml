@@ -1,0 +1,25 @@
+# Clean-teacher GSM8K repair pool for Qwen2.5-7B-Instruct (vLLM): `noiseforgetting sft-pool --spec <this file>`.
+# Prompts are GSM8K train questions (gsm8k_heldout excluded); completions are filtered for a correct, terminated,
+# non-repetitive final answer. The on-policy repair uses the prompts and the clean model as teacher.
+output_dir: ${NF_POOLS}/qwen7b_gsm8k
+split_dir: ${NF_SPLITS}/qwen7b
+system_prompt: You are a helpful assistant.
+max_length: 1024
+exclude_splits:
+- gsm8k_heldout
+generation:
+  candidates_per_question: 4
+  seed: 54101
+  temperature: 0.8
+  top_p: 1.0
+  top_k: -1
+  max_completion_tokens: 512
+  max_prompt_tokens: 512
+  batch_questions: 64
+  tensor_parallel_size: 4
+  gpu_memory_utilization: 0.6
+filters:
+  max_repeated_fourgram_fraction: 0.35
+  min_questions: 4000
+  min_completions: 10000
+  gsm8k_scoring: strict-final-v2

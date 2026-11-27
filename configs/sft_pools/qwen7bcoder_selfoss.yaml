@@ -1,0 +1,9 @@
+# Public-data prompts (prompts only): decontaminated self-OSS-Instruct prompts in MBPP's tests-shown format; the code
+# cell's extra repair prompts (sft.extra_pools).
+source: selfoss
+output_dir: ${NF_POOLS}/qwen7bcoder_selfoss
+split_dir: ${NF_SPLITS}/qwen7bcoder
+system_prompt: You are a helpful assistant.
+max_length: 1536
+exclude_splits: []
+min_rows: 13000
