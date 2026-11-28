@@ -1,9 +1,9 @@
-Parts of src/bmas/lsp/ are adapted from calibration-data-lsp
+Parts of src/noiseforgetting/lsp/ are adapted from calibration-data-lsp
 
-    https://github.com/vantienpham/calibration-data-lsp
+    github.com/vantienpham/calibration-data-lsp (retrieved 2026-10-04)
     commit 75dc3d7b8eccf710b878a4a2b1f25a622c9f01cc (2026-10-04)
     Copyright (c) 2026 Van Tien Pham
-    Licensed under the Apache License, Version 2.0 (see LICENSE in this directory)
+    Licensed under the Apache License, Version 2.0 (see LICENSE.calibration-data-lsp in this directory)
 
 which reimplements Learnable Subspace Projections (Bini et al., 2026,
 https://arxiv.org/abs/2609.40127).

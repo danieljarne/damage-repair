@@ -1,4 +1,4 @@
-# LSP baseline (Bini et al. 2026, learnable subspace projections; BMAS Experiment 1 v2 recipe): removes learned
+# LSP narrowing method (Bini et al. 2026, learnable subspace projections): removes learned
 # subspaces from the inputs or outputs of every attention and MLP linear map, chosen by whitened SVD with greedy rank
 # allocation on measured KL and trained by KL to the clean model on the kept task's clean-teacher pool.
 #   noiseforgetting lsp prepare --spec configs/lsp/qwen7b_gsm8k.yaml

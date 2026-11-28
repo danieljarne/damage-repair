@@ -1,10 +1,8 @@
-"""LSP baseline: grouping, exact merge and dense export, statistics, init, allocation, trainer, data.
+"""LSP narrowing method: grouping, exact merge and dense export, statistics, init, allocation, trainer, data.
 
-Most checks are ported from BMAS (fmfsa/bmas @ dd8383f: tests/test_lsp.py, tests/test_train.py and the
-LSP cases of tests/test_interventions.py) and run on a tiny random Qwen2 on CPU in fp32, where a logic
-error shows up as a large relative difference. They are the parity checks for running the vendored
-code under this repository's torch / transformers versions. New here: the pool draw and the dense
-export (``lsp_run.dense_weights_``).
+Checks run on a tiny random Qwen2 on CPU in fp32, where a logic error shows up as a large relative
+difference, covering grouping, exact factor merge, dense export (``lsp_run.dense_weights_``),
+Gram statistics, whitened init, rank allocation, training, and pool draws.
 """
 
 from __future__ import annotations
@@ -31,7 +29,7 @@ OPT = {"name": "adam", "lr": 1e-2, "betas": [0.9, 0.999], "eps": 1e-8, "weight_d
        "schedule": "warmup_cosine", "warmup_frac": 0.25}
 
 
-# ---------------------------------------------------------------------------- fixtures (from BMAS conftest)
+# ---------------------------------------------------------------------------- fixtures
 
 def tiny_qwen(n_layers=2, seed=0):
     torch.manual_seed(seed)
@@ -188,8 +186,7 @@ def test_export_structure(setup):
 
 def test_dense_export_equals_merged_factors(setup):
     """``dense_weights_`` writes W P / P W into a plain HF model with unchanged biases; that model
-    computes the merged-factor model (BMAS test_merged_equals_dense_effective_weights, applied to
-    the function the export uses)."""
+    computes the same logits as the merged-factor model."""
     model, ids, mask = setup
     iv = make_iv(model, frac=0.4)
     with iv.deployed(model):
