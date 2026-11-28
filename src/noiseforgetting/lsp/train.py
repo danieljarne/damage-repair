@@ -1,9 +1,7 @@
 """LSP trainer: a response-token objective on the frozen backbone.
 
-Ported from BMAS ``src/bmas/train.py`` @ dd8383f. Changes: resumable training state
-(``resume_every``, ``bmas.resume``) is dropped (a 7B run fits one job); ``backbone_checksum`` is
-inlined from ``bmas.model``. The objectives, step structure, chunked loss, clipping, schedules,
-optimiser (incl. the CPU-offloaded Adam) and checkpoint selection are unchanged.
+Schedule and step structure adapted from calibration-data-lsp (Apache-2.0, commit 75dc3d7),
+src/fsc/train.py.
 
 Objectives, summed over the positions that predict response tokens:
     ce  cross-entropy against the response tokens (LSP^T on self-distilled data)

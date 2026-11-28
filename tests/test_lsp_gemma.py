@@ -1,4 +1,4 @@
-"""Gemma-4 port of the LSP and Wanda baselines (2026-11-14): module layout, soft-capped logits, exact export, mask.
+"""Gemma-4 support for LSP and Wanda: module layout, soft-capped logits, exact export, mask.
 
 A tiny random Gemma-4 (the 12B's config shrunk: one sliding and one full-attention layer with attention_k_eq_v,
 final logit soft-cap 30) on CPU in fp32. Gemma differs from Qwen in three ways that matter here: the decoder is

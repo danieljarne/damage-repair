@@ -1,4 +1,4 @@
-"""LSP narrowing baseline: prepare, train and export as pipeline start states.
+"""LSP narrowing method: prepare, train and export as pipeline start states.
 
     noiseforgetting lsp prepare --spec configs/lsp/<name>.yaml            # Grams, bases, KL curves, ranks
     noiseforgetting lsp train   --spec configs/lsp/<name>.yaml [--strength 40 ...]
@@ -7,7 +7,7 @@
 One spec = one model, one retained task's clean-teacher pool, one seed. The seed is a *calibration
 resample* (as the Wanda ``cal6100x`` replicates): it fixes the validation / training draw from the
 pool, the allocation subset, the minibatch plan and the direction-dropout stream, so each seed has its
-own preparation. Every strength of a spec shares that preparation (as in BMAS); ``prep.strengths``
+own preparation. Every strength of a spec shares that preparation; ``prep.strengths``
 lists every strength allocated (a superset of the trained ``strengths``, so the grid can grow later
 without a new preparation).
 
@@ -17,11 +17,11 @@ settings (``train``) are recorded per strength in ``p<k>/train/config.json``; a 
 settings is refused, so they may be chosen after a pilot but never silently changed. A spec with
 ``prep_from: <another spec's output_dir>`` (a learning-rate pilot) reuses that preparation and draw; it
 inherits the identity keys and may only restate them unchanged. ``train.export: false`` skips the export.
-Optional ``extra_pools: [{pool_dir, share}]`` (2026-11-13, the safety-mixed variant) adds clean-teacher rows of
+Optional ``extra_pools: [{pool_dir, share}]`` (the safety-mixed variant) adds clean-teacher rows of
 other pools: each takes ``share`` of the validation, training and preparation rows (drawn from its own
 questions with its own derived seed), the main pool the rest. It is part of the identity when present.
 
-Steps (BMAS Experiment 1 v2 recipe unless the spec says otherwise):
+Steps:
 
 1. ``prepare``: Gram statistics of every compression unit on the first ``data.n_prep`` training
    sequences (prompt + completion tokens), whitened bases, measured-KL curves on ``prep.alloc.n_sequences``

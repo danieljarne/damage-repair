@@ -28,10 +28,10 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Learnable Subspace Projections (LSP)
 
-`src/noiseforgetting/lsp/{arch,stats,init,alloc,project}.py` are copied unchanged from the BMAS repository
-(fmfsa/bmas @ dd8383f, `src/bmas/lsp/`), and `src/noiseforgetting/lsp/{intervention,train,data}.py` are
-ported from it (changes listed in each file). BMAS adapted the LSP files from
-[vantienpham/calibration-data-lsp](https://github.com/vantienpham/calibration-data-lsp) @ `75dc3d7`,
-Copyright (c) 2026 Van Tien Pham, licensed under the Apache License, Version 2.0; the licence and that
-repository's notice are in `src/noiseforgetting/lsp/LICENSE.calibration-data-lsp` and
-`src/noiseforgetting/lsp/NOTICE.calibration-data-lsp`. LSP itself is Bini et al. (2026).
+`src/noiseforgetting/lsp/{arch,stats,init,alloc,project}.py` and the schedule/step structure of
+`src/noiseforgetting/lsp/train.py` are adapted from `calibration-data-lsp` (commit
+`75dc3d7b8eccf710b878a4a2b1f25a622c9f01cc`, originally retrieved from `github.com/vantienpham/calibration-data-lsp` on
+2026-10-04; accompanying Pham, *Informatics* 2026, `doi:10.3390/informatics13110201`), Copyright (c) 2026 Van Tien
+Pham, licensed under the Apache License, Version 2.0. The licence and notice are preserved in
+`src/noiseforgetting/lsp/LICENSE.calibration-data-lsp` and `src/noiseforgetting/lsp/NOTICE.calibration-data-lsp`, with
+modifications noted at the top of each adapted file. LSP itself is Bini et al. (2026, arXiv:2609.40127).

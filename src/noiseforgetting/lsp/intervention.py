@@ -1,10 +1,5 @@
 """The projector bank as one trainable intervention.
 
-Ported from BMAS ``src/bmas/interventions.py`` @ dd8383f (classes ``Intervention`` and
-``LSPIntervention``). Changes: the residual-bottleneck intervention and the recovery hook are
-dropped; ``Intervention``'s generic context managers are folded into ``LSPIntervention``. The
-behaviour of every method is unchanged.
-
 Forms of the same model:
 
     applied(model)    projector wrappers on the linear layers, fp32 projection arithmetic (training)

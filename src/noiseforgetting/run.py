@@ -81,7 +81,7 @@ def preflight(
             raise RuntimeError("prepared lock does not contain the configured MBPP image digest")
         require_sandbox(docker["resolved"])
     if require_training and importlib.util.find_spec("trl") is None:
-        raise RuntimeError("factorial mode requires TRL; install the train extra")
+        raise RuntimeError("GRPO training requires TRL; install requirements.txt (trl==1.10.0)")
     if require_training and config.grpo.use_vllm:
         if importlib.util.find_spec("vllm") is None:
             raise RuntimeError("vLLM generation is enabled but vllm is not installed")

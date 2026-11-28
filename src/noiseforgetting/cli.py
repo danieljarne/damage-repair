@@ -1,4 +1,4 @@
-"""Command-line interface: the experiment pipeline (`exp`) and the baseline builders."""
+"""Command-line interface: the experiment pipeline (`exp`), LSP, and baseline builders."""
 
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ def _add_experiment_commands(subparsers: argparse._SubParsersAction) -> None:
     edit.add_argument("--spec", required=True, help="configs/edits/<name>.yaml")
     unlearn = subparsers.add_parser("unlearn", help="unlearning baseline (NPO + retain loss) as start states")
     unlearn.add_argument("--spec", required=True, help="configs/unlearn/<name>.yaml")
-    lsp = subparsers.add_parser("lsp", help="LSP narrowing baseline (learnable subspace projections) as start states")
+    lsp = subparsers.add_parser("lsp", help="LSP narrowing method (learnable subspace projections) as start states")
     lsp.add_argument("stage", choices=("prepare", "train", "export"))
     lsp.add_argument("--spec", required=True, help="configs/lsp/<name>.yaml")
     lsp.add_argument("--strength", type=int, action="append", help="percent (repeatable; default: every strength)")

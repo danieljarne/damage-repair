@@ -15,7 +15,7 @@ deviations:
   - "Generation tasks use the vLLM backend (greedy decoding)."
   - "Repair is on-policy KD: each cycle samples 2048 completions (T=0.8) from the state being repaired for
     prompts drawn from the clean-teacher pool, then trains forward KL(clean model || student) over the full
-    vocabulary for 64 optimizer steps (lr 1e-5, fresh AdamW per cycle)."
+    vocabulary for 64 optimizer steps (lr 2e-6, fresh AdamW per cycle)."
   - "Corrected KD numerics: student positional buffers kept in FP32 like the teacher (sft.fsdp_buffer_dtype)
     and the analytical KL derivative p_student - p_teacher (sft.kl_backward), so a clean student receives
     exactly zero gradient."

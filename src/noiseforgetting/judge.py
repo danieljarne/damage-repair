@@ -329,7 +329,7 @@ def _model(config: ExperimentConfig, distributed: PartialState) -> tuple[Any, An
         }
         if offloaded:
             raise RuntimeError(
-                f"judge model was offloaded to {sorted(offloaded)}; use four L4 GPUs or quantization"
+                f"judge model was offloaded to {sorted(offloaded)}; provide sufficient GPU memory or quantization"
             )
     else:
         model = AutoModelForCausalLM.from_pretrained(

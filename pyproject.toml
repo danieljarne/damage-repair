@@ -5,7 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "noiseforgetting"
 version = "1.0.0"
-description = "Weight noise plus single-task repair: narrowing language models to one capability"
+description = "Narrowing large language models through damage and repair: AWD, P+R, LSP, baselines, recovery attacks, and safety evaluation"
+license = "Apache-2.0"
 requires-python = ">=3.11"
 # Exact versions of the paper's environment: requirements.txt.
 dependencies = [

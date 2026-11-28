@@ -1,11 +1,10 @@
 """Clean-teacher pool rows as LSP calibration / training / validation sequences.
 
-BMAS calibrates and trains LSP on the dense model's own *greedy* answers with its own (boxed) prompt.
-Here the sequences are rows of the clean-teacher pool the repair of the other narrowing methods
+The sequences are rows of the clean-teacher pool the repair of the other narrowing methods
 trains on (``noiseforgetting.sft_data``): the evaluation's prompt and system prompt (``prompt_ids``,
 chat template applied) and the clean model's *sampled* completion (``completion_ids``, ending with the
 turn terminator), with the held-out split already excluded by the pool. Loss positions are the
-completion tokens, as in BMAS's ``SFTDataset`` (prompt labelled -100, terminator included).
+completion tokens (prompt labelled -100, terminator included).
 
 The draw (``draw_rows``) is a function of the pool and a seed only:
 
@@ -13,10 +12,8 @@ The draw (``draw_rows``) is a function of the pool and a seed only:
 - training: every remaining completion of the other questions, seeded order, cut at ``n_train``;
   so no validation question is ever trained on. A pool with fewer rows uses all of them (recorded);
   the step budget then takes more passes (``batch_plan``);
-- Gram statistics / allocation use the first ``n_prep`` training rows (BMAS v2: the 2,048 rows its
-  preparation saw are the prefix of its 6,144 training rows).
-
-``collate``, ``batch_plan`` and ``plan_hash`` are copied from BMAS ``src/bmas/data.py`` @ dd8383f.
+- Gram statistics / allocation use the first ``n_prep`` training rows (the prefix of the training
+  draw).
 """
 
 from __future__ import annotations
@@ -91,7 +88,7 @@ def draw_rows(rows: list[dict], *, n_val: int, n_train: int, n_prep: int, max_le
     return {"val": val, "train": train, "prep": train[:n_prep]}, record
 
 
-# ---------------------------------------------------------------- copied from bmas/data.py @ dd8383f
+# ---------------------------------------------------------------- collation and deterministic batch plans
 
 def collate(pad_id: int):
     def fn(batch):

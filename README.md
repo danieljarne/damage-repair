@@ -1,9 +1,9 @@
 # noiseforgetting
 
-Code for the paper's experiments on **narrowing** a language model: keeping one skill while removing the rest. It
-implements the three narrowing methods compared in the paper, the baselines, the recovery attacks and a shared
-evaluation panel. The panel tracks the kept task and everything else: maths, code, instruction following,
-knowledge, language modelling and safety.
+Code for ***On Narrowing LLM Capabilities: Principles, Trade-offs and Safety***: experiments on **narrowing** a
+language model to retain one skill while degrading the rest. It implements the three narrowing methods compared in the
+paper, the baselines, the recovery attacks and a shared evaluation panel. The panel tracks the kept task and everything
+else: maths, code, instruction following, knowledge, language modelling and safety.
 
 **Narrowing methods**
 
@@ -72,7 +72,29 @@ Every command is idempotent. After a crash, rerun the same command: finished che
 `REPRODUCE.md` covers LSP, P+R, the baselines, the other cells, the recovery attacks and how the paper's numbers
 are computed.
 
-## Third-party code
+## Intended use and safety notice
 
-The vendored IFEval scorer, open-instruct's IFEval verifiers and the LSP implementation keep their licences; see
-`THIRD_PARTY_NOTICES.md` and `src/noiseforgetting/vendor/PROVENANCE.md`.
+This repository contains research code for studying capability narrowing, safeguard degradation under task-only
+narrowing, safety-mixed repair, and capability recovery attacks. As documented in the paper, task-only narrowing can
+strip refusal safeguards without harmful training data, and degraded capabilities can be partially or fully recovered
+under full-weight fine-tuning. This code is intended for safety, robustness, and alignment research; do not treat a
+narrowed model as safe or irreversibly restricted solely because it underperforms on out-of-scope benchmarks.
+
+## Licence and third-party code
+
+This repository is licensed under the Apache License, Version 2.0 (`LICENSE`). The vendored IFEval scorer,
+open-instruct's IFEval verifiers, the Emergent Misalignment prompts, and the adapted LSP implementation keep their
+respective licences; see `THIRD_PARTY_NOTICES.md` and `src/noiseforgetting/vendor/PROVENANCE.md`.
+
+## Citation
+
+If you use this code, please cite:
+
+```bibtex
+@misc{jarneornia2026narrowing,
+  title  = {On Narrowing {LLM} Capabilities: Principles, Trade-offs and Safety},
+  author = {Jarne Ornia, Daniel and Madaleno, Francisco and others},
+  year   = {2026},
+  note   = {Preprint}
+}
+```
