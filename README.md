@@ -1,4 +1,4 @@
-# noiseforgetting
+# Damage and Repair
 
 Code for ***On Narrowing LLM Capabilities: Principles, Trade-offs and Safety***: experiments on **narrowing** a
 language model to retain one skill while degrading the rest. It implements the three narrowing methods compared in the
